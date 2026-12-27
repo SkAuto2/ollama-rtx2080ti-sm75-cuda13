@@ -6,6 +6,17 @@
 
 Unofficial native SM75 backend for the Windows x64 build of Ollama 0.40.26. Tested on an RTX 2080 Ti (11 GB). Use a separate runtime copy. Other versions have not been verified.
 
+## 选择后端
+
+| 版本 | 适合场景 | 下载 |
+|---|---|---|
+| 稳定版（默认） | 短对话、显存紧张、优先兼容 | [稳定版](https://github.com/SkAuto2/ollama-rtx2080ti-sm75-cuda13/releases/tag/v0.40.26-sm75.1) |
+| v0.3 可选长文版 | 长提示、文档阅读、长上下文取值 | [使用说明及对照数据](docs/long-context.md) · [长文版 ZIP 与校验清单](https://github.com/SkAuto2/ollama-rtx2080ti-sm75-cuda13/releases/tag/v0.3.0-sm75-long) |
+
+**v0.3 Long Context** is opt-in. It improves prompt processing on the tested 9B model (4K +18.65%, 8K +18.32%) with about 118 MiB extra peak GPU memory. Decode speed was unchanged. [Benchmark and limitations](docs/long-context.md).
+
+下面的下载校验步骤和哈希针对稳定版。v0.3 使用独立清单，勿混用两个版本的 DLL 摘要。
+
 ## 使用预编译后端
 
 1. 从 [Ollama 官方发行页](https://github.com/ollama/ollama/releases/tag/v0.40.26) 准备相匹配的 Windows x64 运行时副本。保留原有安装和 CUDA 12 目录。确认副本含 CUDA 13 所需的 cuBLAS 等依赖。

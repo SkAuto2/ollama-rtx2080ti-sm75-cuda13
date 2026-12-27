@@ -1,0 +1,22 @@
+{
+  "ollama": "v0.40.26",
+  "ollamaCommit": "e26e8ad74e547a85e3c723c7410cee2ffe87cedf",
+  "llama": "b13665",
+  "llamaCommit": "868803eb50d0c014f8c68a6ab94a877e90920416",
+  "cuda": "13.5.79",
+  "parent": "v0.40.26.json",
+  "feature": "LongContext",
+  "target": "SM75",
+  "minColumns": 384,
+  "types": [
+    "Q4_K",
+    "Q6_K"
+  ],
+  "originalSource": "DBDDAD0DBE60260351E900A7634AF29FB7DFE050551F9B40B42DFF3A3453E7EE",
+  "patchedSource": "837E8DF6A94CEB385B1FAC3A494E1167050CA637CF9016A1679D833874E00E79",
+  "patchSha256": "0EFE2249EFEBE336AEDF0A004E9194AED91E79B20DDD91F528E0F6C35820DF7D",
+  "dllSha256": "1C49CBD43737C31FA0F441A4A3D12D917A9A325AA64637B860393DF92E163D21",
+  "bytes": 73640960,
+  "elf75": 173,
+  "ptx75": 173
+}

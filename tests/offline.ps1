@@ -18,3 +18,10 @@ foreach($port in 11434,11435,8888,9999,55432,0){
 }
 Assert-Port 11436
 Write-Output 'PASS syntax, allowlist, version, traversal, injection, SHA256, 6 denied ports, lab port'
+
+$long=Get-LongContextRecord v0.40.26
+if($long.dllSha256 -eq $m.reference.sha256 -or $long.elf75 -ne 173 -or $long.ptx75 -ne 173){throw 'Bad SM75 reference'}
+Reject {Get-LongContextRecord v0.40.25} 'LongContext requires'
+Reject {Get-LongContextRecord '../v0.40.26'} 'LongContext requires'
+Write-Output 'PASS long-context version and patch checks'
+Reject {& "$PSScriptRoot/../scripts/bench.ps1" -Lab unused -Runtime unused -Models unused -Model fake -Digest ('0'*64) -LongPrompts -Context 512} 'LongPrompts requires'

@@ -1,0 +1,20 @@
+--- a/ggml/src/ggml-cuda/mmq.cu
++++ b/ggml/src/ggml-cuda/mmq.cu
+@@ -466,8 +466,17 @@
+             return false;
+         }
+     }
+ 
++#if !defined(GGML_CUDA_FORCE_MMQ)
++    // SM75: for dense prefill, hand large K-quant batches to the existing cuBLAS path.
++    // Preserve MMVQ decode, short batches, untested formats and expert dispatch.
++    if (cc == GGML_CUDA_CC_TURING && n_experts == 0 && ne11 >= 384 &&
++        (type == GGML_TYPE_Q4_K || type == GGML_TYPE_Q6_K)) {
++        return false;
++    }
++#endif
++
+     // sm_80: MMQ saturates earlier than cuBLAS.
+     if (cc == GGML_CUDA_CC_AMPERE && n_experts == 0) {
+         switch (type) {
+             case GGML_TYPE_IQ2_XS:

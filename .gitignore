@@ -21,3 +21,7 @@
 *.key
 *.pem
 .env*
+!/.gitattributes
+!/patches/
+!/patches/*.patch
+!/docs/v0.3-*.csv
