@@ -1,0 +1,46 @@
+name: Windows SM75 manual review
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        type: choice
+        required: true
+        description: Reviewed upstream release
+        options: ['v0.40.26']
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' && inputs.tag == 'v0.40.26'
+    runs-on: windows-2022
+    timeout-minutes: 180
+    env:
+      VERIFIED_TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Tests
+        shell: pwsh
+        run: ./tests/offline.ps1
+      - name: Build and inspect without GPU
+        id: static
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:VERIFIED_TAG -cne 'v0.40.26') { throw 'Tag denied' }
+          if ((Get-PSDrive C).Free -lt 12GB) { throw 'Require 12 GiB of scratch space' }
+          $locator = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $vs = & $locator -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (!$vs) { throw 'No MSVC x64' }
+          & "$vs\Common7\Tools\Launch-VsDevShell.ps1" -Arch amd64 -HostArch amd64 -SkipAutomaticLocation -DevCmdArguments '-vcvars_ver=14.44 -winsdk=10.0.26100.0'
+          $lab = New-Item -ItemType Directory -Path ('C:\s-' + [guid]::NewGuid().ToString('N').Substring(0,8))
+          $bundle = & ./scripts/build.ps1 -Lab $lab.FullName -Tag $env:VERIFIED_TAG -Download
+          if (!(Test-Path -LiteralPath "$bundle\manifest.json")) { throw 'Missing static evidence' }
+          "bundle=$bundle" | Out-File $env:GITHUB_OUTPUT -Append -Encoding utf8
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: static-review-only
+          path: ${{ steps.static.outputs.bundle }}
+          if-no-files-found: error
+          retention-days: 3

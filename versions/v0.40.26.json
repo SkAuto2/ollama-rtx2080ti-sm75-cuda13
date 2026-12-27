@@ -1,0 +1,107 @@
+{
+  "ollama": "v0.40.26",
+  "ollamaCommit": "e26e8ad74e547a85e3c723c7410cee2ffe87cedf",
+  "llama": "b13665",
+  "llamaCommit": "868803eb50d0c014f8c68a6ab94a877e90920416",
+  "patches": [
+    {
+      "sha256": "85CCEB9FD23E3A06E6F6AEDB9100F508ABF54575C181B93F71D35623D09A9D54",
+      "reverseCheck": "passed",
+      "name": "001-llama-cpp-hooks.patch"
+    },
+    {
+      "sha256": "C956F6F11505856CA503845654F87859C8FDB1077A0CD476462A8C61ED6E10FE",
+      "reverseCheck": "passed",
+      "name": "002-vulkan-rdna2-flash-attn.patch"
+    }
+  ],
+  "sdk": "10.0.26100.0",
+  "sourceFiles": {
+    "LLAMA_CPP_VERSION": "0CA5FC26E5ED810CFD81F406F931BD31E5E53D23CB188935783E7DF7A2027BD2",
+    "llama/server/CMakePresets.json": "3FD582B7C7451A9668C2077C917DCCF1D04D62840DFC3EB0AD0CFCFE49FFC918",
+    "llama/server/CMakeLists.txt": "1C2FC887F4704012C8AD6296D9BBEBF7061A9E4C2EA2CC2DB537AD50D2EC3EF4",
+    "scripts/build_windows.ps1": "EB4A0CB63357832192CA82F31AC98182FB084B9320CB8F018831ACA3B4E15FDB"
+  },
+  "build": {
+    "preset": "llama_cuda_v13_windows",
+    "architectures": "75",
+    "nvcc": "13.5.79",
+    "cuobjdump": "13.5.76",
+    "msvc": "19.44.35230",
+    "cmake": "3.31.10",
+    "ninja": "1.13.0",
+    "config": "Release",
+    "jobs": 2
+  },
+  "packages": {
+    "ninja.zip": {
+      "source": "https://files.pythonhosted.org/packages/29/45/c0adfbfb0b5895aa18cec400c535b4f7ff3e52536e0403602fc1a23f7de9/ninja-1.13.0-py3-none-win_amd64.whl",
+      "sha256": "fb8ee8719f8af47fed145cced4a85f0755dd55d45b2bddaf7431fa89803c5f3e"
+    },
+    "cuda_nvcc.zip": {
+      "source": "https://developer.download.nvidia.com/compute/cuda/redist/cuda_nvcc/windows-x86_64/cuda_nvcc-windows-x86_64-13.5.79-archive.zip",
+      "sha256": "e65a7099659847ab60ab585a476a9650de67b5a62db1c54a29e628f171073090"
+    },
+    "cuda_crt.zip": {
+      "source": "https://developer.download.nvidia.com/compute/cuda/redist/cuda_crt/windows-x86_64/cuda_crt-windows-x86_64-13.5.79-archive.zip",
+      "sha256": "e4e5bd6e8cdacc935e85c82c26fca462cbfdd13eb73b6b4928e96c3f1cadcde9"
+    },
+    "cuda_cudart.zip": {
+      "source": "https://developer.download.nvidia.com/compute/cuda/redist/cuda_cudart/windows-x86_64/cuda_cudart-windows-x86_64-13.5.76-archive.zip",
+      "sha256": "63e35198e7eb0a07d109dd57806eeadc35df4234b18a0005e95243268a6309fa"
+    },
+    "cuda_cuobjdump.zip": {
+      "source": "https://developer.download.nvidia.com/compute/cuda/redist/cuda_cuobjdump/windows-x86_64/cuda_cuobjdump-windows-x86_64-13.5.76-archive.zip",
+      "sha256": "e12226a285f4bdab436b2cb2b127716bf5c5ab901a4f7ee6ea6bf6314484050c"
+    },
+    "cuda_nvdisasm.zip": {
+      "source": "https://developer.download.nvidia.com/compute/cuda/redist/cuda_nvdisasm/windows-x86_64/cuda_nvdisasm-windows-x86_64-13.5.76-archive.zip",
+      "sha256": "2f9f13a7aaf49fd25ad6e803adce34d7adb1a938f7518b73e97d01e231f617ea"
+    },
+    "libnvvm.zip": {
+      "source": "https://developer.download.nvidia.com/compute/cuda/redist/libnvvm/windows-x86_64/libnvvm-windows-x86_64-13.5.79-archive.zip",
+      "sha256": "b2181535fdbcb91887c3aa12db7d4decbc851b0d0d400b83994dc5dc036fc74b"
+    },
+    "cccl.zip": {
+      "source": "https://developer.download.nvidia.com/compute/cuda/redist/cccl/windows-x86_64/cccl-windows-x86_64-13.3.5.0.6-archive.zip",
+      "sha256": "33b31a28db58aff9bd0a60a53e8424086b65da0684dade8f3c81ff2ff6f6a563"
+    },
+    "libcublas.zip": {
+      "source": "https://developer.download.nvidia.com/compute/cuda/redist/libcublas/windows-x86_64/libcublas-windows-x86_64-13.11.0.59-archive.zip",
+      "sha256": "4519f1f5e6db7659b2b586cdfbdffa27a1f67366b47f62adbf31a41b8c088ee8"
+    },
+    "fastcmake.zip": {
+      "source": "https://files.pythonhosted.org/packages/84/4b/e433ab430c580ec8e3d54cb2ec5c7ea76ae0b1e6ef2c2998c854f21d7780/cmake-3.31.10-py3-none-win_amd64.whl",
+      "sha256": "f1ea1fe826355560e8976c3d5794d9357444209bc0e0d56676c71e6a571fd474"
+    },
+    "oll.zip": {
+      "source": "https://codeload.github.com/ollama/ollama/zip/e26e8ad74e547a85e3c723c7410cee2ffe87cedf",
+      "sha256": "a2f2b2d6255d130cbf5590d2683d2ca5b9f9de4d304d67ab9cf9cb5ae5ac4338"
+    },
+    "ll.zip": {
+      "source": "https://codeload.github.com/ggml-org/llama.cpp/zip/868803eb50d0c014f8c68a6ab94a877e90920416",
+      "sha256": "b0105cc518486127111b9848b54c84aef8d5fde4e8da10b94b2ea436fd45325b"
+    },
+    "cuda_nvml_dev.zip": {
+      "source": "https://developer.download.nvidia.com/compute/cuda/redist/cuda_nvml_dev/windows-x86_64/cuda_nvml_dev-windows-x86_64-13.5.79-archive.zip",
+      "sha256": "e140976f60cb702418db9a878b3b1d0d89dd04ccb554e5408fe3c3f58e499381"
+    }
+  },
+  "reference": {
+    "sha256": "176606E99EA27153A85EE564A75E26E96514280B938FDEF794018899E0C8A72E",
+    "bytes": 73636352,
+    "elf75": 173,
+    "ptx75": 173,
+    "sassSample": true,
+    "arch": "x64",
+    "server": "7D8D05B2DAD1811FE0B4A7A5B9372E78F8775E74233D99C635EBD0586BBA625E",
+    "runner": "92A460DDA6CA7C0F19D1CA638C3A28872F55106096F4DD1840AFC4875883F1FD",
+    "base": "7AE3192E79FBCA0665F50A6F41E1B046A89BE2BC8BF105438BCEA717CBEA1A22",
+    "nvccFlags": "-t 4 -Xcompiler=\"-O2 -Ob2\" -DNDEBUG -std=c++17 \"--generate-code=arch=compute_75,code=[compute_75,sm_75]\" -Xcompiler=-MD -use_fast_math -extended-lambda -compress-mode=size -Xcompiler /Zc:preprocessor -x cu -c",
+    "elf": "ggml-cuda.1.sm_75.cubin",
+    "sass": [
+      "/*0000*/                   IMAD.MOV.U32 R1, RZ, RZ, c[0x0][0x28] ;                /* 0x00000a00ff017624 */",
+      "/*0010*/                   S2R R0, SR_CTAID.X ;                                   /* 0x0000000000007919 */"
+    ]
+  }
+}
