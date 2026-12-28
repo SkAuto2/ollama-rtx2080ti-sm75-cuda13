@@ -1,7 +1,11 @@
 param([Parameter(Mandatory)][string]$Lab,[string]$Tag='v0.40.26',[string]$Archives,
- [switch]$Download,[switch]$LongContext,[switch]$PrepareOnly,[switch]$ConfigureOnly,[ValidateRange(1,2)][int]$Jobs=2)
+ [switch]$Download,[switch]$LongContext,[switch]$CompactLongContext,[switch]$PrepareOnly,[switch]$ConfigureOnly,[ValidateRange(1,2)][int]$Jobs=2)
 . "$PSScriptRoot/common.ps1"
 $m=Get-Record $Tag
+if($CompactLongContext){
+ if($LongContext){throw 'Choose one context variant'}
+ $null=Get-CompactRecord $Tag
+}
 if($LongContext){$null=Get-LongContextRecord $Tag}
 if(!$Archives -and !$Download){throw 'Pass archive folder or opt in with -Download'}
 $work=New-Workspace $Lab
@@ -58,7 +62,8 @@ foreach($p in $m.patches){
  git -C $ll apply --reverse --check "$src\llama\compat\$($p.name)"
  Assert-Native 'Ollama compatibility patch'
 }
-if($LongContext){Add-LongContextPatch $Tag $ll}
+if($LongContext -or $CompactLongContext){Add-LongContextPatch $Tag $ll}
+if($CompactLongContext){Add-CompactPatch $Tag $ll}
 $cu=@(Get-Content "$build\compile_commands.json" -Raw|ConvertFrom-Json|Where-Object {$_.file.EndsWith('.cu')})
 if(!$cu.Count -or @($cu|Where-Object {$_.command -notmatch 'code=\[compute_75,sm_75\]' -or $_.command -match 'compute_(?!75)'}).Count){throw 'Expected native SASS plus PTX'}
 if($ConfigureOnly){Write-Host "Verified $($cu.Count) CUDA commands";return $work}
@@ -72,6 +77,7 @@ $bundle=New-Item -ItemType Directory -Path "$work\review"
 Copy-Item "$out\manifest.json","$out\sass.txt","$out\elf.txt","$out\ptx.txt" $bundle.FullName
 $cu[0].command.Replace($work,'<WORK>').Replace($work.Replace('\','/'),'<WORK>') |Set-Content "$work\review\nvcc.txt"
 Copy-Item "$PSScriptRoot\..\versions\$Tag.json" $bundle.FullName
-if($LongContext){Copy-Item "$PSScriptRoot\..\versions\v0.40.26-long.json" $bundle.FullName}
+if($LongContext -or $CompactLongContext){Copy-Item "$PSScriptRoot\..\versions\v0.40.26-long.json" $bundle.FullName}
+if($CompactLongContext){Copy-Item "$PSScriptRoot\..\versions\v0.40.26-compact.json" $bundle.FullName}
 Write-Host "Local-only DLL: $dll"
 return $bundle.FullName

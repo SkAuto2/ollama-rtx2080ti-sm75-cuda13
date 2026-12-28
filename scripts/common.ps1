@@ -55,3 +55,32 @@ function Add-LongContextPatch([string]$Tag,[string]$SourceRoot){
  git -C $SourceRoot apply --reverse --check $patch
  Assert-Native 'Check inverse long-context patch'
 }
+
+function Get-CompactRecord([string]$Tag){
+ if($Tag -cne 'v0.40.26'){throw 'CompactLongContext requires v0.40.26'}
+ $parent=Get-LongContextRecord $Tag
+ $r=Get-Content -LiteralPath "$PSScriptRoot\..\versions\v0.40.26-compact.json" -Raw|ConvertFrom-Json -AsHashtable
+ if($r.ollama -cne $Tag -or $r.ollamaCommit -cne $parent.ollamaCommit -or
+    $r.llamaCommit -cne $parent.llamaCommit -or $r.llama -cne $parent.llama -or
+    $r.cuda -cne $parent.cuda -or $r.target -cne 'SM75' -or $r.minColumns -ne 384 -or
+    $r.feature -cne 'CompactLongContext' -or $r.tileBudgetMiB -ne 32 -or
+    $r.basePatch -ne $parent.patchSha256 -or $r.dllSha256 -notmatch '^[a-f0-9]{64}$' -or
+    ($r.changes.unit -join ',') -cne 'mm.cu'){throw 'CompactLongContext version lock mismatch'}
+ Assert-Hash "$PSScriptRoot\..\patches\sm75-compact.patch" $r.patchSha256
+ return $r
+}
+function Add-CompactPatch([string]$Tag,[string]$SourceRoot){
+ $r=Get-CompactRecord $Tag
+ $parent=Get-LongContextRecord $Tag
+ $dir=Join-Path $SourceRoot 'ggml\src\ggml-cuda'
+ Assert-Hash "$dir\mmq.cu" $parent.patchedSource
+ foreach($c in $r.changes){Assert-Hash (Join-Path $dir $c.unit) $c.before}
+ $patch="$PSScriptRoot\..\patches\sm75-compact.patch"
+ git -C $SourceRoot apply --check $patch
+ Assert-Native 'Check compact patch'
+ git -C $SourceRoot apply $patch
+ Assert-Native 'Apply compact patch'
+ foreach($c in $r.changes){Assert-Hash (Join-Path $dir $c.unit) $c.after}
+ git -C $SourceRoot apply --reverse --check $patch
+ Assert-Native 'Validate compact patch reversal'
+}

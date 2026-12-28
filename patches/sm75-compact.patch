@@ -1,0 +1,61 @@
+--- a/ggml/src/ggml-cuda/mm.cu
++++ b/ggml/src/ggml-cuda/mm.cu
+@@ -134,15 +134,31 @@
+     bool is_src0_cont_2 = ggml_is_contiguous_2(src0);
+     bool is_src1_cont_2 = ggml_is_contiguous_2(src1);
+ 
++    // Limit only the temporary conversion buffer. Split M, never K, to preserve accumulation.
++    int64_t tile_rows = ne01;
++    if constexpr (compute_type == GGML_TYPE_F16) {
++        if (ggml_cuda_info().devices[ctx.device].cc == GGML_CUDA_CC_TURING &&
++            (src0->type == GGML_TYPE_Q4_K || src0->type == GGML_TYPE_Q6_K) &&
++            ne02 == 1 && ne03 == 1 && ne12 == 1 && ne13 == 1 && ne11 >= 384 &&
++            ne00 >= 256 && ne00 % 256 == 0 && ne01 >= 512 && ne01 % 256 == 0 &&
++            ggml_is_contiguous(src0) && ggml_is_contiguous(dst) && dst->type == GGML_TYPE_F16) {
++            constexpr int64_t budget = 32LL * 1024 * 1024;
++            const int64_t limit = budget / sizeof(cuda_t) / ne00 / 256 * 256;
++            if (limit >= 256 && limit < ne01) {
++                tile_rows = limit;
++            }
++        }
++    }
+     if (src0->type == compute_type) {
+         src0_ptr = (const cuda_t *) src0->data;
+     } else {
+-        src0_alloc.alloc(ggml_nelements(src0));
++        const int64_t convert_n = tile_rows < ne01 ? ne00*tile_rows : ggml_nelements(src0);
++        src0_alloc.alloc(convert_n);
+ 
+         if (ggml_is_contiguously_allocated(src0)) {
+             const auto convert_func = traits::convert(src0->type);
+             GGML_ASSERT(convert_func != nullptr);
+-            convert_func(src0->data, src0_alloc.get(), ggml_nelements(src0), main_stream);
++            convert_func(src0->data, src0_alloc.get(), convert_n, main_stream);
+             const size_t src0_bs = ggml_blck_size(src0->type);
+             s01 *= src0_bs;
+             s02 *= src0_bs;
+@@ -236,6 +252,24 @@
+                     (const float *) alpha, (const float *) src0_ptr, s01,
+                                            (const float *) src1_ptr, s11,
+                     (const float *) beta,  (float       *)  dst_ptr, ldc));
++    } else if (tile_rows < ne01) {
++        // First tile is already converted. The stream orders each GEMM before buffer reuse.
++        GGML_ASSERT(ggml_is_contiguously_allocated(src0) && ne12 == 1 && ne13 == 1);
++        const auto convert = traits::convert(src0->type);
++        GGML_ASSERT(convert != nullptr);
++        for (int64_t row = 0; row < ne01; row += tile_rows) {
++            const int64_t count = std::min(tile_rows, ne01 - row);
++            if (row != 0) {
++                convert((const char *) src0->data + row*nb01, src0_alloc.get(), ne00*count, main_stream);
++            }
++            CUBLAS_CHECK(
++                cublasGemmEx(cublas_h, CUBLAS_OP_T, CUBLAS_OP_N,
++                        count, ne11, ne10,
++                        alpha, src0_ptr, cu_data_type_a, s01,
++                               src1_ptr, cu_data_type_b, s11,
++                        beta,  dst_ptr + row*nb0, cu_data_type, ldc,
++                        cu_compute_type, CUBLAS_GEMM_DEFAULT_TENSOR_OP));
++        }
+     } else if (ne12 == 1 && ne13 == 1) {
+         CUBLAS_CHECK(
+             cublasGemmEx(cublas_h, CUBLAS_OP_T, CUBLAS_OP_N,

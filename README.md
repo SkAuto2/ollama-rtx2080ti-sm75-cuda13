@@ -12,6 +12,9 @@ Unofficial native SM75 backend for the Windows x64 build of Ollama 0.40.26. Test
 |---|---|---|
 | 稳定版（默认） | 短对话、显存紧张、优先兼容 | [稳定版](https://github.com/SkAuto2/ollama-rtx2080ti-sm75-cuda13/releases/tag/v0.40.26-sm75.1) |
 | v0.3 可选长文版 | 长提示、文档阅读、长上下文取值 | [使用说明及对照数据](docs/long-context.md) · [长文版 ZIP 与校验清单](https://github.com/SkAuto2/ollama-rtx2080ti-sm75-cuda13/releases/tag/v0.3.0-sm75-long) |
+| v0.4 可选分块版 | 保留长文加速，同时减少 v0.3 的临时显存 | [实测与用法](docs/compact.md) · [分块版 ZIP 与校验清单](https://github.com/SkAuto2/ollama-rtx2080ti-sm75-cuda13/releases/tag/v0.4.0-sm75-compact) |
+
+本轮同条件复测，M32 对比 v0.3 进程峰值少 64.0 MiB，4K 输入吞吐变化 -4.31%，长生成变化 -1.93%。稳定版仍为默认。
 
 **v0.3 Long Context** is opt-in. It improves prompt processing on the tested 9B model (4K +18.65%, 8K +18.32%) with about 118 MiB extra peak GPU memory. Decode speed was unchanged. [Benchmark and limitations](docs/long-context.md).
 
@@ -108,3 +111,7 @@ C 相对 B 主要改善首次请求。B 单次复用驱动缓存后耗时 4.341 
 ## 升级与发布
 
 详见 [升级、回滚与许可检查](docs/upgrade.md)。手动 CI 草案位于 ci/examples，未启用、未上云实跑。工作流只存放短期静态核验证据，不能替代本机 GPU 实测。代码树不包含模型、驱动或运行时二进制。发布附件单独提供针对指定版本的 ggml CUDA 后端及声明文件。
+
+## v0.4 实验复核
+
+[完整记录与逐请求数据](docs/compact.md)。在 PowerShell 7 运行 `pwsh -NoProfile -File .\tests\rescore.ps1` 离线复算。在原基准命令附加 `-ShortPrompts` 可单列流式短问、首字、换题与编号校验。

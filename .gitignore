@@ -25,3 +25,4 @@
 !/patches/
 !/patches/*.patch
 !/docs/v0.3-*.csv
+!/docs/v0.4-*.csv
